@@ -687,6 +687,56 @@ model AdBanner {
   updatedAt   DateTime  @updatedAt
 }
 
+// =========================================================================
+// MÓDULO DE PRESUPUESTOS Y COTIZACIONES PDF
+// =========================================================================
+
+model Quote {
+  id            String      @id @default(uuid())
+  quoteNumber   String      @unique // e.g. PRES-0001
+  customerId    String?
+  customerName  String
+  customerDoc   String?
+  customerPhone String?
+  customerEmail String?
+  validityDays  Int         @default(7)
+  validUntil    DateTime?
+  bcvRate       Float
+  applyIva      Boolean     @default(true)
+  ivaRate       Float       @default(16.0)
+  applyIgtf     Boolean     @default(false)
+  igtfRate      Float       @default(3.0)
+  discountPct   Float       @default(0.0)
+  shippingUsd   Float       @default(0.0)
+  subtotalUsd   Float
+  discountUsd   Float       @default(0.0)
+  ivaUsd        Float       @default(0.0)
+  igtfUsd       Float       @default(0.0)
+  totalUsd      Float
+  totalBs       Float
+  notes         String?
+  status        String      @default("DRAFT") // DRAFT, SENT, ACCEPTED, EXPIRED
+  createdBy     String?
+  items         QuoteItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model QuoteItem {
+  id           String  @id @default(uuid())
+  quoteId      String
+  quote        Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  productId    String?
+  sku          String?
+  name         String
+  description  String?
+  unit         String  @default("UND")
+  quantity     Float
+  unitPriceUsd Float
+  totalUsd     Float
+  orderIndex   Int     @default(0)
+}
+
 
 
 
