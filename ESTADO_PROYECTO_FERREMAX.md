@@ -1,10 +1,15 @@
 # 🛠️ FerreMax · Estado del Proyecto y Memoria Técnica de Desarrollo
-**Fecha de corte:** 25 de Noviembre de 2026 (Noche)  
-**Versión de la plataforma:** Core-Business Suite v1.32 (FerreJade ERP)  
+**Fecha de corte:** 29 de Noviembre de 2026 (Noche)  
+**Versión de la plataforma:** Core-Business Suite v1.33 (FerreJade ERP)  
 **URL de Producción Principal (Hetzner VPS):**  
 👉 **[http://2.31.188.125](http://2.31.188.125)** *(Servidor `novastack` · `ProyectoX`)*  
 **URL Respaldo Render:** [https://ferremax-473o.onrender.com/#/](https://ferremax-473o.onrender.com/#/)  
 **Propósito de este documento:** Servir como guía, bitácora de estado y contexto maestro para continuar el desarrollo sin pérdida de hilo técnico ni funcional.
+
+- **Módulo Dedicado de Presupuestos PDF & Marca Blanca en Encabezado (v1.33 - COMPLETADO 29 Nov):**
+  - Modelos `Quote` y `QuoteItem` en Prisma/SQLite + endpoints `/api/quotes` (`next-number`, CRUD completo e historial).
+  - Nueva vista `Views.presupuestos` en 2 columnas: armado rápido con buscador de productos solo texto (sin imágenes), ítems manuales, IVA/IGTF, descuento, flete y vista previa en vivo dual-moneda (USD / Bs. BCV).
+  - Generación y descarga directa de `.pdf` con `jsPDF` + `jspdf-autotable` tomando el logotipo y datos reales de la empresa desde `/api/settings` (logo arriba, RIF/dirección/contacto debajo sin duplicar el nombre). Desplegado en VPS (`a80165f`).
 
 - **Despliegue en Producción VPS Hetzner Multi-App (v1.32 - COMPLETADO 25 Nov):**
   - Servidor `novastack` (`2.31.188.125`, CX23 Ubuntu 24.04, 3.7 GB RAM, 2 GB Swap, UFW activo) aprovisionado con Docker 29.10 + Caddy Proxy.

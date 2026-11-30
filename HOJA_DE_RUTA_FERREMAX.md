@@ -1,17 +1,24 @@
 # 🗺️ Hoja de Ruta Maestra · Proyecto FerreMax / FerreJade
 
-**Fecha de actualización:** 25 de Noviembre de 2026 (Noche — Despliegue VPS Hetzner Completado)  
-**Estado general:** 🟢 **100% En Producción en VPS Hetzner (`2.31.188.125`) + Arquitectura Multi-App (3 Apps) + POS Mostrador (Lector Láser)**  
+**Fecha de actualización:** 29 de Noviembre de 2026 (Noche — Módulo Dedicado de Presupuestos PDF v1.33)  
+**Estado general:** 🟢 **100% En Producción en VPS Hetzner (`2.31.188.125`) + Arquitectura Multi-App (3 Apps) + POS Mostrador + Presupuestos PDF**  
 **URL de Producción Principal (VPS Hetzner):**  
 👉 **[http://2.31.188.125](http://2.31.188.125)** *(Servidor `novastack` · Proyecto `ProyectoX`)*  
 **URL Respaldo en la Nube (Render):** [https://ferremax-473o.onrender.com/#/](https://ferremax-473o.onrender.com/#/)  
-**Versión del núcleo:** Core-Business Suite v1.32 (Edición Oficial FerreJade)  
+**Versión del núcleo:** Core-Business Suite v1.33 (Edición Oficial FerreJade)  
 **Cuenta Corporativa Oficial:** `ferrejadepzo@gmail.com` (Google AI Studio, Drive y Sheets)  
 **Clave Maestra Escáner IA:** `FERREJADE2026` (también admite `1234`)
 
 ---
 
-## 📌 0. Bitácora Reciente (22 – 25 de Noviembre de 2026)
+## 📌 0. Bitácora Reciente (22 – 29 de Noviembre de 2026)
+
+### 📄 0.1. Módulo Dedicado de Presupuestos PDF (v1.33 — 29 de Noviembre)
+- **Nueva sección independiente (`Presupuestos PDF`):** Diseñada en 2 columnas (armado rápido a la izquierda + vista previa en vivo a la derecha) accesible desde *Ventas & Clientes ➔ Presupuestos PDF* y desde el botón *Cotización* del POS.
+- **Base de datos y API (`/api/quotes`):** Modelos `Quote` y `QuoteItem` en Prisma/SQLite con correlativo automático (`PRES-0001`), historial guardado, edición, duplicado y eliminación (`backend/src/routes/quotes.routes.ts`).
+- **Productos solo texto y cálculo dual-moneda:** Búsqueda en inventario tomando únicamente **Nombre y Descripción (sin imágenes)**, soporte de ítems manuales, IVA (16%), IGTF (3%), descuento %, flete y totales en **USD y Bolívares a tasa BCV**.
+- **Descarga directa en PDF (`jsPDF` + `jspdf-autotable`) & Marca Blanca:** Encabezado dinámico cargado desde `/api/settings` con el logotipo arriba e información corporativa (RIF, dirección, teléfono y correo) debajo sin repetir el nombre, eliminando fallbacks antiguos de "FerreMax Venezuela" en el VPS.
+- **Desplegado y verificado en VPS (`2.31.188.125`):** Commits `ec91a9b`, `dbfa172`, `0b85525`, `a80165f`.
 
 ### 🖥️ 1. Rediseño del Punto de Venta (POS) de Mostrador (22 de Noviembre)
 - **Eliminación de cuadrícula pesada:** Se reemplazó la grilla masiva de productos por una interfaz ergonómica de mostrador de alta velocidad (`#pos-q`, `#pos-counter-view`).
