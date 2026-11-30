@@ -1033,17 +1033,17 @@ var STORE_CONFIG = {
     banco: 'Banesco (0134)',
     telefono: '0414-1234567',
     rif: 'J-50123456-7',
-    titular: 'FerreMax Venezuela, C.A.'
+    titular: 'FerreJade, C.A.'
   },
   transferencia: {
     banco: 'Banesco Banco Universal',
     cuenta: '0134-0123-45-0001234567',
     rif: 'J-50123456-7',
-    titular: 'FerreMax Venezuela, C.A.'
+    titular: 'FerreJade, C.A.'
   },
   zelle: {
-    email: 'pagos@ferremax.ve',
-    titular: 'FerreMax Corp'
+    email: 'pagos@ferrejade.ve',
+    titular: 'FerreJade Corp'
   },
   delivery: {
     basePriceUsd: 3.0,
@@ -9889,7 +9889,7 @@ function buildThermalTicketHTML(folio, t, items, cust, payMethod) {
     '@media print{body{width:100%;margin:0}}'+
     '</style></head><body>'+
     '<div class="tc">'+
-      '<b style="font-size:16px;letter-spacing:1px">FERREMAX VENEZUELA, C.A.</b><br>'+
+      '<b style="font-size:16px;letter-spacing:1px">FerreJade, C.A.</b><br>'+
       '<span>RIF: J-50123456-7</span><br>'+
       '<span style="font-size:9.5px">Av. Principal Los Cortijos, Caracas<br>Telf: (0212) 555-MAX1 · (0414) 123-4567</span>'+
     '</div>'+
@@ -10183,7 +10183,7 @@ function normalizeReceiptData(folioOrData, t, items, cust, payMethod) {
     return {
       folio: obj.folio,
       date: obj.date || obj.createdAt || new Date(),
-      storeName: obj.storeName || STORE_CONFIG.storeName || 'FERREMAX VENEZUELA, C.A.',
+      storeName: obj.storeName || STORE_CONFIG.storeName || 'FerreJade, C.A.',
       storeRif: obj.storeRif || STORE_CONFIG.storeRif || 'J-50123456-7',
       storeAddress: obj.storeAddress || STORE_CONFIG.address || 'Av. Principal Los Cortijos, Caracas',
       storePhone: obj.storePhone || STORE_CONFIG.phone || '(0212) 555-MAX1',
@@ -10234,7 +10234,7 @@ function normalizeReceiptData(folioOrData, t, items, cust, payMethod) {
   return {
     folio: folio,
     date: new Date(),
-    storeName: STORE_CONFIG.storeName || 'FERREMAX VENEZUELA, C.A.',
+    storeName: STORE_CONFIG.storeName || 'FerreJade, C.A.',
     storeRif: STORE_CONFIG.storeRif || 'J-50123456-7',
     storeAddress: STORE_CONFIG.address || 'Av. Principal Los Cortijos, Caracas',
     storePhone: STORE_CONFIG.phone || '(0212) 555-MAX1',
@@ -10275,7 +10275,7 @@ function buildReceiptWhatsAppText(r) {
     return '• ' + i.qty + 'x ' + i.name + ' - $' + itemTot.toFixed(2) + ' (Bs. ' + itemBs + ')';
   }).join('\n');
 
-  var msg = '🛠️ *' + (r.storeName || 'FERREMAX VENEZUELA') + '*\n' +
+  var msg = '🛠️ *' + (r.storeName || 'FerreJade, C.A.') + '*\n' +
     '📋 *COMPROBANTE ELECTRÓNICO DE ENTREGA*\n' +
     '🆔 *Folio:* ' + r.folio + '\n' +
     '📅 *Fecha:* ' + fmtDateTime(r.date) + '\n' +
@@ -10648,7 +10648,7 @@ function buildCorteWhatsAppText(corte, type) {
   var bdTr = bd.transferencia ? bd.transferencia.totalBs : (corte.systemTransfBs || 0);
   var bdZl = bd.zelle ? bd.zelle.totalUsd : (corte.systemZelleUsd || 0);
 
-  var msg = '📊 *' + (corte.storeName || STORE_CONFIG.storeName || 'FERREMAX VENEZUELA') + '*\n' +
+  var msg = '📊 *' + (corte.storeName || STORE_CONFIG.storeName || 'FerreJade, C.A.') + '*\n' +
     '📑 *' + (isZ ? 'REPORTE DE CIERRE DE CAJA (CORTE Z)' : 'AUDITORÍA EN VIVO DE CAJA (CORTE X)') + '*\n' +
     '🆔 *Folio:* ' + (corte.closeNumber || (isZ ? 'Z-1001' : 'X-101')) + '\n' +
     '📅 *Fecha:* ' + fmtDateTime(corte.closingDate || new Date()) + '\n' +
@@ -10720,7 +10720,7 @@ function drawCorteToCanvas(corte, type) {
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(corte.storeName || STORE_CONFIG.storeName || 'FERREMAX VENEZUELA, C.A.', width / 2, 48);
+  ctx.fillText(corte.storeName || STORE_CONFIG.storeName || 'FerreJade, C.A.', width / 2, 48);
 
   ctx.fillStyle = '#64748b';
   ctx.font = '11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -10867,7 +10867,7 @@ function printCortePDF(corte, type) {
     '.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px}'+
     '</style></head><body>'+
     '<div class="head">'+
-      '<div><div class="brand">'+esc(corte.storeName||'FERREMAX VENEZUELA')+'</div>'+
+      '<div><div class="brand">'+esc(corte.storeName||'FerreJade, C.A.')+'</div>'+
       '<div style="font-size:12px;color:#64748b">Caja 02 · RIF: '+esc(corte.storeRif||'J-50123456-7')+'</div></div>'+
       '<div style="text-align:right"><span class="badge">'+(isZ?'CIERRE DEFINITIVO (CORTE Z)':'AUDITORÍA PARCIAL (CORTE X)')+'</span><br>'+
       '<b style="font-size:16px;display:block;margin-top:6px">Folio: '+esc(corte.closeNumber)+'</b>'+
@@ -12035,7 +12035,7 @@ function openAdminAIModal() {
       }
 
       try {
-        var ctxInfo = 'FerreMax Venezuela. Tasa oficial BCV activa: Bs. ' + (BCV_RATE||877.90).toFixed(2) + ' por USD. ' +
+        var ctxInfo = 'FerreJade, C.A.. Tasa oficial BCV activa: Bs. ' + (BCV_RATE||877.90).toFixed(2) + ' por USD. ' +
           'Total SKU activos: ' + DB.products.length + '. Moneda base: USD con cobro multimoneda en Bolívares. ' +
           'Impuestos venezolanos: IVA 16% e IGTF 3% para cobros en divisas efectivo.';
         var resp = await fetch(API_URL + '/ai/admin-query', {
@@ -14941,7 +14941,7 @@ function openAbonoReceiptModal(payment, customer) {
   var custName = (customer && customer.name) || payment.customerName || 'Cliente';
   var custDoc = (customer && (customer.docNumber || customer.rfc)) || payment.customerDoc || '—';
   var custPhone = (customer && customer.phone) || '';
-  var brandName = (window.BRANDING && window.BRANDING.name) || 'FerreMax Venezuela';
+  var brandName = (window.BRANDING && window.BRANDING.name) || 'FerreJade, C.A.';
 
   var modalHtml = '<div class="card-head">' +
     '<div><h3>Comprobante Digital de Abono</h3><p class="card-sub">Recibo de pago a crédito comercial (fiar)</p></div>' +
@@ -15041,7 +15041,7 @@ function drawAbonoToCanvas(abono, customer) {
   ctx.strokeRect(20, 20, w - 40, h - 40);
 
   // Encabezado Empresa
-  var storeName = (window.BRANDING && window.BRANDING.name) || 'FERREMAX VENEZUELA';
+  var storeName = (window.BRANDING && window.BRANDING.name) || 'FerreJade, C.A.';
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 24px sans-serif';
   ctx.textAlign = 'center';
@@ -15216,7 +15216,7 @@ function buildAbonoWhatsAppText(abono, customer) {
   var remDebtBs = remDebt * bcv;
   var custName = (customer && customer.name) || abono.customerName || 'Cliente';
   var custDoc = (customer && (customer.docNumber || customer.rfc)) || abono.customerDoc || '—';
-  var storeName = (window.BRANDING && window.BRANDING.name) || 'FerreMax Venezuela';
+  var storeName = (window.BRANDING && window.BRANDING.name) || 'FerreJade, C.A.';
 
   return '🧾 *' + storeName.toUpperCase() + ' - COMPROBANTE DE ABONO*\n' +
     '*Recibo:* ' + folio + '\n' +
@@ -15256,7 +15256,7 @@ function printAbonoReceiptPDFByFolio(folio) {
   var prevDebt = Number(p.previousDebtUsd || 0);
   var remDebt = Number(p.remainingDebtUsd || 0);
   var remDebtBs = remDebt * bcv;
-  var storeName = (window.BRANDING && window.BRANDING.name) || 'FerreMax Venezuela';
+  var storeName = (window.BRANDING && window.BRANDING.name) || 'FerreJade, C.A.';
 
   var printWin = window.open('', '_blank', 'width=700,height=800');
   if (!printWin) {
@@ -15519,7 +15519,7 @@ function sendCobroViaWhatsApp(customerId) {
 
   var debt = Number(customer.currentDebt !== undefined ? customer.currentDebt : customer.currentDebtUsd) || 0;
   var debtBs = debt * bcv;
-  var storeName = (window.BRANDING && window.BRANDING.name) || 'FerreMax Venezuela';
+  var storeName = (window.BRANDING && window.BRANDING.name) || 'FerreJade, C.A.';
 
   var text = 'Estimado(a) *' + customer.name + '*, le saludamos de *' + storeName + '*.\n\n' +
     'Le informamos amablemente que presenta un saldo pendiente en su cuenta comercial:\n' +
@@ -16037,7 +16037,7 @@ function invoiceHTML(inv){
   var seedNum=inv.folio.split('').reduce(function(a,c){return a+c.charCodeAt(0);},0)*7919;
   var uuid='SENIAT-VE-7F2A-'+Math.abs(seedNum).toString(16).toUpperCase().slice(0,6);
   return '<div style="font-size:13.5px"><div class="spread" style="margin-bottom:18px;flex-wrap:wrap;gap:12px">'+
-    '<div><b style="font-family:var(--font-display);font-size:19px">FerreMax Venezuela, C.A.</b>'+
+    '<div><b style="font-family:var(--font-display);font-size:19px">FerreJade, C.A.</b>'+
     '<div class="xs muted">RIF J-50123456-7 · Av. Principal Los Cortijos, Caracas, Venezuela<br>Contribuyente Ordinario · Tasa oficial BCV: Bs. '+bcv.toFixed(2)+'</div></div>'+
     '<div style="text-align:right"><span class="badge '+(inv.status==='timbrada'?'b-ok':'b-warn')+'">'+(inv.status==='timbrada'?'Factura Fiscal':'Emitida')+'</span>'+
     '<div class="xs muted" style="margin-top:6px">Serie <b>'+inv.serie+'</b> · Control <b>'+inv.folio+'</b><br>Nro. Control <span class="mono">'+uuid+'</span><br>'+fmtDateTime(inv.date)+'</div></div></div>'+
@@ -16087,7 +16087,7 @@ function buildInvoiceDoc(inv){
     '.hr{border-top:1px solid #ddd;margin:14px 0}table{width:100%;border-collapse:collapse;margin-top:12px}th{text-align:left;background:#f5f5f5;padding:7px;border-bottom:1px solid #ddd}'+
     'td{padding:7px;border-bottom:1px solid #eee}.r{text-align:right}.tot{font-size:15px;font-weight:700}.box{display:flex;justify-content:space-between;gap:20px}'+
     '.stamp{border:1px solid #059669;color:#059669;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}@media print{@page{margin:14mm}}</style></head><body>'+
-    '<div class="box"><div><h1>FerreMax Venezuela, C.A.</h1><div class="mut">RIF J-50123456-7 · Av. Principal Los Cortijos, Caracas, Venezuela<br>Contribuyente Ordinario · Tasa oficial BCV: Bs. '+bcv.toFixed(2)+' / USD</div></div>'+
+    '<div class="box"><div><h1>FerreJade, C.A.</h1><div class="mut">RIF J-50123456-7 · Av. Principal Los Cortijos, Caracas, Venezuela<br>Contribuyente Ordinario · Tasa oficial BCV: Bs. '+bcv.toFixed(2)+' / USD</div></div>'+
     '<div class="r"><span class="stamp">'+String(inv.status).toUpperCase()+'</span><div class="mut" style="margin-top:8px">Serie '+inv.serie+' Control '+inv.folio+'<br>'+fmtDateTime(inv.date)+'<br>Forma de Pago: '+esc(inv.pay)+'</div></div></div>'+
     '<div class="hr"></div><div class="box"><div><b>Cliente / Razón Social:</b><br>'+esc(inv.customer)+'<br><span class="mut">C.I. / RIF: '+esc(inv.rfc)+'</span></div>'+
     '<div><b>Pedido:</b><br>'+inv.orderId+'<br><span class="mut">Comprobante de compra</span></div></div>'+

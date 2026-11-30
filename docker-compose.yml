@@ -20,9 +20,9 @@ services:
       - DATABASE_URL=file:/app/data/dev.db
       - BACKUPS_DIR=/app/backups
       - JWT_SECRET=${JWT_SECRET:-ferremax-prod-secret-2026-secure}
-      - STORE_NAME=${STORE_NAME:-FerreMax Venezuela}
+      - STORE_NAME=${STORE_NAME:-FerreJade, C.A.}
       - STORE_RIF=${STORE_RIF:-J-50123456-7}
-      - STORE_ADDRESS=${STORE_ADDRESS:-Av. Principal, Caracas}
+      - STORE_ADDRESS=${STORE_ADDRESS:-Puerto Ordaz, Estado Bolívar, Venezuela}
       - STORE_PHONE=${STORE_PHONE:-0212-0000000}
       - BCV_DEFAULT_RATE=${BCV_DEFAULT_RATE:-50.0}
       - IVA_PERCENT=${IVA_PERCENT:-16}
