@@ -6980,11 +6980,13 @@ function fmtMoneyBs(v) {
 function renderQuotePreviewHtml(q) {
   var t = computeQuotePreviewTotals(q);
   var primary = (STORE_CONFIG && STORE_CONFIG.colorPrimary) || '#0f766e';
-  var storeName = (STORE_CONFIG && STORE_CONFIG.storeName) || 'FerreJade, C.A.';
+  var storeName = (STORE_CONFIG && STORE_CONFIG.storeName) || 'Empresa';
+  var storeSlogan = (STORE_CONFIG && STORE_CONFIG.storeSlogan) || '';
   var storeRif = (STORE_CONFIG && STORE_CONFIG.storeRif) || '';
   var storeAddr = (STORE_CONFIG && STORE_CONFIG.address) || '';
   var storePhone = (STORE_CONFIG && STORE_CONFIG.phone) || '';
   var storeEmail = (STORE_CONFIG && STORE_CONFIG.email) || '';
+  var logoUrl = (STORE_CONFIG && STORE_CONFIG.logoUrl) || '';
   var nowDate = new Date();
   var validDate = new Date(nowDate.getTime() + (Math.max(1, Number(q.validityDays) || 7) * 86400000));
   var fmtD = function(d){ return d.toLocaleDateString('es-VE', { day:'2-digit', month:'2-digit', year:'numeric' }); };
@@ -7018,11 +7020,15 @@ function renderQuotePreviewHtml(q) {
 
   return '<div id="pq-sheet" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;padding:22px;box-shadow:0 8px 24px rgba(15,23,42,.07);font-size:12px;line-height:1.4">' +
     '<div style="border-top:5px solid ' + esc(primary) + ';padding-top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px">' +
-      '<div>' +
-        '<div style="font-size:17px;font-weight:800;color:' + esc(primary) + '">' + esc(storeName) + '</div>' +
-        (storeRif ? '<div style="font-size:11px;color:#475569;font-weight:600">RIF: ' + esc(storeRif) + '</div>' : '') +
-        (storeAddr ? '<div style="font-size:11px;color:#64748b">' + esc(storeAddr) + '</div>' : '') +
-        ((storePhone || storeEmail) ? '<div style="font-size:11px;color:#64748b">' + esc([storePhone, storeEmail].filter(Boolean).join(' · ')) + '</div>' : '') +
+      '<div style="display:flex;align-items:flex-start;gap:12px;max-width:65%">' +
+        (logoUrl ? '<img src="' + esc(logoUrl) + '" alt="Logo" style="max-height:52px;max-width:120px;object-fit:contain;flex-shrink:0">' : '') +
+        '<div>' +
+          '<div style="font-size:16px;font-weight:800;color:' + esc(primary) + '">' + esc(storeName) + '</div>' +
+          (storeSlogan ? '<div style="font-size:10.5px;color:#64748b;font-style:italic">' + esc(storeSlogan) + '</div>' : '') +
+          (storeRif ? '<div style="font-size:11px;color:#475569;font-weight:600">RIF: ' + esc(storeRif) + '</div>' : '') +
+          (storeAddr ? '<div style="font-size:11px;color:#64748b">' + esc(storeAddr) + '</div>' : '') +
+          ((storePhone || storeEmail) ? '<div style="font-size:11px;color:#64748b">' + esc([storePhone, storeEmail].filter(Boolean).join(' · ')) + '</div>' : '') +
+        '</div>' +
       '</div>' +
       '<div style="text-align:right">' +
         '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;font-weight:700">Presupuesto</div>' +
@@ -7072,6 +7078,35 @@ function renderQuotePreviewHtml(q) {
   '</div>';
 }
 
+function loadLogoForPdf(url) {
+  return new Promise(function(resolve) {
+    if (!url) { resolve(null); return; }
+    var resolvedUrl = url;
+    if (resolvedUrl.indexOf('/') === 0 && window.location && window.location.origin && window.location.origin !== 'null') {
+      resolvedUrl = window.location.origin + resolvedUrl;
+    }
+    var img = new Image();
+    if (resolvedUrl.indexOf('data:') !== 0) img.crossOrigin = 'anonymous';
+    img.onload = function() {
+      try {
+        var natW = img.naturalWidth || img.width || 240;
+        var natH = img.naturalHeight || img.height || 100;
+        var scale = 3;
+        var canvas = document.createElement('canvas');
+        canvas.width = natW * scale;
+        canvas.height = natH * scale;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve({ dataUrl: canvas.toDataURL('image/png'), ratio: natW / Math.max(1, natH) });
+      } catch (e) {
+        resolve(null);
+      }
+    };
+    img.onerror = function() { resolve(null); };
+    img.src = resolvedUrl;
+  });
+}
+
 function generateQuotePdf(q) {
   if (!q || !q.items || !q.items.length) {
     showToast('Agrega al menos un producto antes de descargar el PDF.', 'warn', 'Presupuesto vacío');
@@ -7083,6 +7118,13 @@ function generateQuotePdf(q) {
     return;
   }
 
+  var logoUrl = (STORE_CONFIG && STORE_CONFIG.logoUrl) || '';
+  loadLogoForPdf(logoUrl).then(function(logoInfo) {
+    buildAndSaveQuotePdf(q, logoInfo);
+  });
+}
+
+function buildAndSaveQuotePdf(q, logoInfo) {
   var jsPDF = window.jspdf.jsPDF;
   var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
   var pageW = doc.internal.pageSize.getWidth();
@@ -7098,24 +7140,46 @@ function generateQuotePdf(q) {
   doc.setFillColor(pr, pg, pb);
   doc.rect(0, 0, pageW, 6, 'F');
 
-  // Datos de la empresa (izquierda)
-  var storeName = (STORE_CONFIG && STORE_CONFIG.storeName) || 'FerreJade, C.A.';
+  // Logo corporativo (si existe en la BD)
+  var textX = margin;
+  var logoBottomY = 12;
+  if (logoInfo && logoInfo.dataUrl) {
+    var maxH = 16;
+    var maxW = 34;
+    var drawH = maxH;
+    var drawW = drawH * (logoInfo.ratio || 1.5);
+    if (drawW > maxW) {
+      drawW = maxW;
+      drawH = drawW / (logoInfo.ratio || 1.5);
+    }
+    try {
+      doc.addImage(logoInfo.dataUrl, 'PNG', margin, 11, drawW, drawH);
+      textX = margin + drawW + 4;
+      logoBottomY = 11 + drawH;
+    } catch (e) {}
+  }
+
+  // Datos de la empresa (desde STORE_CONFIG / BD)
+  var storeName = (STORE_CONFIG && STORE_CONFIG.storeName) || 'Empresa';
+  var storeSlogan = (STORE_CONFIG && STORE_CONFIG.storeSlogan) || '';
   var storeRif = (STORE_CONFIG && STORE_CONFIG.storeRif) ? 'RIF: ' + STORE_CONFIG.storeRif : '';
   var storeAddr = (STORE_CONFIG && STORE_CONFIG.address) || '';
   var storeContact = [(STORE_CONFIG && STORE_CONFIG.phone) || '', (STORE_CONFIG && STORE_CONFIG.email) || ''].filter(Boolean).join('  |  ');
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
+  doc.setFontSize(14.5);
   doc.setTextColor(pr, pg, pb);
-  doc.text(storeName, margin, 17);
+  doc.text(storeName, textX, 16);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
+  doc.setFontSize(8.5);
   doc.setTextColor(71, 85, 105);
-  var yLeft = 22;
-  if (storeRif) { doc.text(storeRif, margin, yLeft); yLeft += 4.2; }
-  if (storeAddr) { doc.text(storeAddr, margin, yLeft); yLeft += 4.2; }
-  if (storeContact) { doc.text(storeContact, margin, yLeft); yLeft += 4.2; }
+  var yLeft = 20.5;
+  if (storeSlogan) { doc.setFont('helvetica', 'italic'); doc.text(storeSlogan, textX, yLeft); doc.setFont('helvetica', 'normal'); yLeft += 4; }
+  if (storeRif) { doc.setFont('helvetica', 'bold'); doc.text(storeRif, textX, yLeft); doc.setFont('helvetica', 'normal'); yLeft += 4; }
+  if (storeAddr) { doc.text(doc.splitTextToSize(storeAddr, 82), textX, yLeft); yLeft += 4.2; }
+  if (storeContact) { doc.text(storeContact, textX, yLeft); yLeft += 4.2; }
+  yLeft = Math.max(yLeft, logoBottomY);
 
   // Datos del documento (derecha)
   var createdD = q.createdAt ? new Date(q.createdAt) : new Date();
@@ -7466,6 +7530,27 @@ Views.presupuestos = function() {
 };
 
 function initPresupuestosModule() {
+  // Asegurar que la vista previa y PDF usen el branding y datos más recientes de la BD
+  fetch(API_URL + '/settings')
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if (d && d.settings) {
+        var s = d.settings;
+        if (s.STORE_NAME) STORE_CONFIG.storeName = s.STORE_NAME;
+        if (s.STORE_SLOGAN !== undefined) STORE_CONFIG.storeSlogan = s.STORE_SLOGAN;
+        if (s.STORE_LOGO_URL !== undefined) STORE_CONFIG.logoUrl = s.STORE_LOGO_URL;
+        if (s.COLOR_PRIMARY) STORE_CONFIG.colorPrimary = s.COLOR_PRIMARY;
+        if (s.COLOR_SECONDARY) STORE_CONFIG.colorSecondary = s.COLOR_SECONDARY;
+        if (s.STORE_RIF !== undefined) STORE_CONFIG.storeRif = s.STORE_RIF;
+        if (s.STORE_ADDRESS !== undefined) STORE_CONFIG.address = s.STORE_ADDRESS;
+        if (s.STORE_PHONE !== undefined) STORE_CONFIG.phone = s.STORE_PHONE;
+        if (s.STORE_EMAIL !== undefined) STORE_CONFIG.email = s.STORE_EMAIL;
+        if (s.IVA_PERCENT) STORE_CONFIG.ivaPercent = Number(s.IVA_PERCENT);
+        if (s.IGTF_PERCENT) STORE_CONFIG.igtfPercent = Number(s.IGTF_PERCENT);
+        refreshQuotePreview();
+      }
+    }).catch(function(){});
+
   if (QuoteDraft.tab === 'history') {
     loadQuotesHistory();
     var hs = $('#pq-hist-search');
