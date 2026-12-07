@@ -1,17 +1,25 @@
 # 🗺️ Hoja de Ruta Maestra · Proyecto FerreMax / FerreJade
 
-**Fecha de actualización:** 29 de Noviembre de 2026 (Noche — Módulo Dedicado de Presupuestos PDF v1.33)  
+**Fecha de actualización:** 6 de Diciembre de 2026 (Noche — Limpieza Storefront & Rediseño Copiloto v1.34)  
 **Estado general:** 🟢 **100% En Producción en VPS Hetzner (`2.31.188.125`) + Arquitectura Multi-App (3 Apps) + POS Mostrador + Presupuestos PDF**  
 **URL de Producción Principal (VPS Hetzner):**  
 👉 **[http://2.31.188.125](http://2.31.188.125)** *(Servidor `novastack` · Proyecto `ProyectoX`)*  
 **URL Respaldo en la Nube (Render):** [https://ferremax-473o.onrender.com/#/](https://ferremax-473o.onrender.com/#/)  
-**Versión del núcleo:** Core-Business Suite v1.33 (Edición Oficial FerreJade)  
+**Versión del núcleo:** Core-Business Suite v1.34 (Edición Oficial FerreJade)  
 **Cuenta Corporativa Oficial:** `ferrejadepzo@gmail.com` (Google AI Studio, Drive y Sheets)  
 **Clave Maestra Escáner IA:** `FERREJADE2026` (también admite `1234`)
 
 ---
 
-## 📌 0. Bitácora Reciente (22 – 29 de Noviembre de 2026)
+## 📌 0. Bitácora Reciente (22 de Noviembre – 6 de Diciembre de 2026)
+
+### 🎨 0.2. Limpieza del Storefront Público & Rediseño Profesional del Copiloto (v1.34 — 6 de Diciembre)
+- **Encabezado público limpio (`storeHeader()`, commit `0472785`):** Se ocultaron los botones *Ingresar Clave* e *Instalar App* para el público general de la tienda (permanecen en la barra administrativa) y se reemplazó el botón *Panel admin* por un botón cuadrado verde discreto (`36×36 px`) con ícono de candado en blanco (`I.lock`) sin texto.
+- **Rediseño del modal Centro de Ayuda & Copiloto IA (`openAdminAIModal()`, commit `51d13cf`):**
+  - Eliminación de emojis informales en el modal, respuestas, flujos por cargo y botón *Copiloto IA*; corregido el texto `undefined` en el enlace al manual completo (`I.help`).
+  - Reemplazo de chips de *Preguntas comunes* y pestañas de *Guías por Cargo* por listas desplegables (`#help-common-q` y `#help-role-select`).
+  - Reemplazo de la grilla horizontal de pasos por lista vertical legible con numeración y scroll (`renderVerticalHelpSteps()`).
+- **Desplegado y verificado en VPS (`2.31.188.125`):** `HEALTH: 200`, `HAS_LOCK_SQUARE: true`, `HAS_REDESIGNED_COPILOT: true`.
 
 ### 📄 0.1. Módulo Dedicado de Presupuestos PDF (v1.33 — 29 de Noviembre)
 - **Nueva sección independiente (`Presupuestos PDF`):** Diseñada en 2 columnas (armado rápido a la izquierda + vista previa en vivo a la derecha) accesible desde *Ventas & Clientes ➔ Presupuestos PDF* y desde el botón *Cotización* del POS.

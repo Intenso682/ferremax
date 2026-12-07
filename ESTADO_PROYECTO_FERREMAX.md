@@ -1,10 +1,14 @@
 # 🛠️ FerreMax · Estado del Proyecto y Memoria Técnica de Desarrollo
-**Fecha de corte:** 29 de Noviembre de 2026 (Noche)  
-**Versión de la plataforma:** Core-Business Suite v1.33 (FerreJade ERP)  
+**Fecha de corte:** 6 de Diciembre de 2026 (Noche)  
+**Versión de la plataforma:** Core-Business Suite v1.34 (FerreJade ERP)  
 **URL de Producción Principal (Hetzner VPS):**  
 👉 **[http://2.31.188.125](http://2.31.188.125)** *(Servidor `novastack` · `ProyectoX`)*  
 **URL Respaldo Render:** [https://ferremax-473o.onrender.com/#/](https://ferremax-473o.onrender.com/#/)  
 **Propósito de este documento:** Servir como guía, bitácora de estado y contexto maestro para continuar el desarrollo sin pérdida de hilo técnico ni funcional.
+
+- **Limpieza del Storefront Público & Rediseño del Copiloto IA (v1.34 - COMPLETADO 6 Dic):**
+  - Storefront público (`commit 0472785`): removidos *Ingresar Clave* e *Instalar App* de la cabecera pública; botón de acceso administrativo convertido en un cuadrado verde discreto (`36×36 px`) con candado blanco sin texto.
+  - Modal de Centro de Ayuda & Copiloto (`commit 51d13cf`): eliminados emojis informales y corregido `I.help`; preguntas frecuentes y cargos convertidos a listas desplegables (`<select>`); pasos de procedimiento presentados de forma vertical con scroll (`renderVerticalHelpSteps`). Desplegado en VPS (`2.31.188.125`).
 
 - **Módulo Dedicado de Presupuestos PDF & Marca Blanca en Encabezado (v1.33 - COMPLETADO 29 Nov):**
   - Modelos `Quote` y `QuoteItem` en Prisma/SQLite + endpoints `/api/quotes` (`next-number`, CRUD completo e historial).
