@@ -2436,7 +2436,7 @@ function adminShell(inner,mid){
     '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-to="/" style="white-space:nowrap;flex-shrink:0">'+I.store+' <span class="top-store-label hide-md" style="display:inline">Ver tienda</span></button>'+
     '<button class="icon-btn" type="button" data-action="toggle-theme" aria-label="Tema" data-tip="Modo claro/oscuro" data-tip-force>'+(State.theme==='light'?I.moon:I.sun)+'</button>'+
     '<button class="icon-btn" type="button" data-action="open-notifs" aria-label="Notificaciones">'+I.bell+'<span class="bdg"></span></button>'+
-    '<button class="btn btn-sm btn-soft top-help-text hide-md" type="button" data-action="open-ai-chat" style="gap:6px;font-size:12px;padding:6px 12px;border-radius:10px;white-space:nowrap;flex-shrink:0" data-tip="Copiloto de Ayuda con Inteligencia Artificial y Manual Operativo" data-tip-force>📖 Copiloto IA</button>'+
+    '<button class="btn btn-sm btn-soft top-help-text hide-md" type="button" data-action="open-ai-chat" style="gap:6px;font-size:12px;padding:6px 12px;border-radius:10px;white-space:nowrap;flex-shrink:0" data-tip="Copiloto de Ayuda con Inteligencia Artificial y Manual Operativo" data-tip-force>' + I.help + ' Copiloto IA</button>'+
     '<button class="icon-btn mob-only" type="button" data-action="open-ai-chat" aria-label="Centro de Ayuda" data-tip="Manual Operativo y Ayuda Paso a Paso" data-tip-force>'+I.help+'</button>'+
     '<div class="row" style="gap:9px;padding-left:8px;border-left:1px solid var(--border);white-space:nowrap;flex-shrink:0">'+avatar(s?s.name:'Admin',0)+
       '<div style="line-height:1.2" class="top-user-info hide-md"><b class="sm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px">'+esc(s?s.name:'Invitado')+'</b>'+
@@ -16343,64 +16343,93 @@ function endTour(silent){ $$('.spot,.tour-card').forEach(function(n){ n.remove()
    ══════════════════════════════════════════════════════════════════════════ */
 
 function switchHelpRoleTab(roleKey){
-  $$('.tab-btn', $('#help-role-tabs-wrap')).forEach(function(b){ b.classList.remove('on'); });
-  var tBtn = $('#tab-help-' + roleKey);
-  if(tBtn) tBtn.classList.add('on');
+  var sel = $('#help-role-select');
+  if(sel && sel.value !== roleKey) sel.value = roleKey;
   var cont = $('#help-role-content');
   if(cont) cont.innerHTML = getRoleWorkflowHTML(roleKey);
+}
+
+function renderVerticalHelpSteps(title, subtitle, steps){
+  return '<div class="grid" style="gap:10px">' +
+    '<div style="background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px">' +
+      '<b class="sm" style="display:block;color:var(--text)">' + esc(title) + '</b>' +
+      '<p class="xs muted" style="margin:2px 0 0">' + esc(subtitle) + '</p>' +
+    '</div>' +
+    '<div style="max-height:310px;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:8px">' +
+      steps.map(function(st, idx){
+        return '<div style="display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px">' +
+          '<span style="flex-shrink:0;width:24px;height:24px;border-radius:7px;background:var(--accent);color:#ffffff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">' + (idx + 1) + '</span>' +
+          '<div style="flex:1;min-width:0">' +
+            '<b class="sm" style="display:block;margin-bottom:3px;color:var(--text)">' + esc(st.t) + '</b>' +
+            '<div class="xs" style="color:var(--muted);line-height:1.55">' + st.d + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>' +
+  '</div>';
 }
 
 function getRoleWorkflowHTML(roleKey){
   switch(roleKey){
     case 'caja':
-      return '<div class="grid" style="gap:10px">' +
-        '<div class="callout c-info" style="margin:0"><span class="ci">' + I.pos + '</span><div><b>Flujo de Trabajo Diario: Vendedora y Cajera</b><p class="xs">Secuencia oficial para atender clientes en mostrador rápido y sin descuadres.</p></div></div>' +
-        '<div class="steps">' +
-          '<div class="step"><b>1. Apertura y Tasa BCV:</b><p class="xs">Al iniciar tu turno, verifica el indicador superior <code>BCV: Bs. XX.XX</code>. Debe coincidir con la tasa del día. Revisa el fondo de caja asignado para dar vuelto.</p></div>' +
-          '<div class="step"><b>2. Buscar Productos:</b><p class="xs">Dispara la pistola lectora sobre el código de barras o escribe en el buscador <code>[ 🔍 Buscar producto... ]</code> (Tecla F2). Puedes modificar cantidades con <code>[+]</code> y <code>[-]</code>.</p></div>' +
-          '<div class="step"><b>3. Seleccionar Cliente:</b><p class="xs">Para ventas rápidas al contado, deja <b>Cliente Mostrador</b>. Para clientes frecuentes o ventas a crédito, búscalo por su cédula o RIF.</p></div>' +
-          '<div class="step"><b>4. Cobrar según Método:</b><p class="xs">Presiona <code>[ Cobrar Ticket ]</code>:<ul><li><b>Efectivo USD:</b> El sistema suma el 3% de IGTF y te muestra en letras verdes el vuelto exacto a entregar.</li><li><b>Pago Móvil:</b> Pide el comprobante y anota los 4-6 dígitos de referencia obligatorios.</li><li><b>Punto de Débito:</b> Cobra en bolívares por el punto físico y anota el número de aprobación.</li><li><b>Crédito (Fiado):</b> Solo para clientes registrados con cupo disponible en dólares. El sistema bloquea si no tiene saldo.</li></ul></p></div>' +
-          '<div class="step"><b>5. Emisión del Comprobante:</b><p class="xs">Presiona <code>[ Enviar a WhatsApp ]</code> para entregarlo en el acto, o <code>[ Descargar Imagen PNG ]</code> para archivo.</p></div>' +
-          '<div class="step"><b>6. Auditoría y Cierre:</b><p class="xs">A mitad de turno puedes ver el acumulado con <code>[ Corte X ]</code>. Al terminar la jornada, usa <code>[ Cierre Z ]</code>, cuenta el dinero físico de la gaveta (arqueo) y genera el cierre definitivo.</p></div>' +
-        '</div></div>';
+      return renderVerticalHelpSteps(
+        'Flujo de Trabajo Diario: Vendedora y Cajera',
+        'Secuencia oficial para atender clientes en mostrador de forma rápida y sin descuadres.',
+        [
+          { t: 'Apertura y Tasa BCV', d: 'Al iniciar tu turno, verifica el indicador superior <code>BCV: Bs. XX.XX</code>. Debe coincidir con la tasa oficial del día. Revisa el fondo de caja asignado para dar vuelto.' },
+          { t: 'Buscar Productos', d: 'Dispara la pistola lectora sobre el código de barras o escribe en el buscador <code>Buscar producto...</code> (Tecla F2). Puedes modificar cantidades con <code>[+]</code> y <code>[-]</code>.' },
+          { t: 'Seleccionar Cliente', d: 'Para ventas rápidas al contado, deja <b>Cliente Mostrador</b>. Para clientes frecuentes o ventas a crédito, búscalo por su cédula o RIF.' },
+          { t: 'Cobrar según Método', d: 'Presiona <code>Cobrar Ticket</code> y selecciona la forma de pago:<ul style="margin:6px 0 0 16px;padding:0"><li><b>Efectivo USD:</b> El sistema suma el 3% de IGTF y muestra el vuelto exacto a entregar.</li><li><b>Pago Móvil:</b> Solicita el comprobante y anota los 4 a 6 dígitos de referencia obligatorios.</li><li><b>Punto de Débito:</b> Cobra en bolívares por el punto físico y registra el número de aprobación.</li><li><b>Crédito (Fiado):</b> Solo para clientes registrados con cupo disponible en dólares.</li></ul>' },
+          { t: 'Emisión del Comprobante', d: 'Presiona <code>Enviar a WhatsApp</code> para entregarlo en el acto, o <code>Descargar Imagen PNG</code> para archivo.' },
+          { t: 'Auditoría y Cierre', d: 'A mitad de turno puedes consultar el acumulado con <code>Corte X</code>. Al terminar la jornada, usa <code>Cierre Z</code>, realiza el arqueo físico de la gaveta y genera el cierre definitivo.' }
+        ]
+      );
 
     case 'almacen':
-      return '<div class="grid" style="gap:10px">' +
-        '<div class="callout c-tip" style="margin:0"><span class="ci">' + I.box + '</span><div><b>Flujo de Trabajo: Encargado de Almacén e Inventario</b><p class="xs">Control de existencias, catalogación y recepción de mercancía.</p></div></div>' +
-        '<div class="steps">' +
-          '<div class="step"><b>1. Alta de Producto Individual:</b><p class="xs">Ve a <b>Inventario -> + Nuevo Producto</b>. Registra nombre, SKU, código de barras, categoría y precio base en dólares ($ USD). Puedes presionar <code>[ ✨ Generar con IA ]</code> para redactar la ficha técnica comercial en 2 segundos.</p></div>' +
-          '<div class="step"><b>2. Carga Masiva con Excel (CSV):</b><p class="xs">En <b>Inventario -> Carga Masiva</b>, descarga la plantilla oficial. Llénala con tus productos y usa el botón <code>Simular (Dry-Run)</code> para validar errores antes de subir a producción.</p></div>' +
-          '<div class="step"><b>3. Control de Stock Mínimo:</b><p class="xs">Cada producto tiene un umbral de stock mínimo. El sistema encenderá insignias amarillas o rojas para alertar reabastecimiento antes de que se agote.</p></div>' +
-        '</div></div>';
+      return renderVerticalHelpSteps(
+        'Flujo de Trabajo: Encargado de Almacén e Inventario',
+        'Control de existencias, catalogación y recepción de mercancía.',
+        [
+          { t: 'Alta de Producto Individual', d: 'Ve a <b>Inventario -> + Nuevo Producto</b>. Registra nombre, SKU, código de barras, categoría y precio base en dólares ($ USD). Puedes usar <code>Generar con IA</code> para redactar la ficha técnica comercial.' },
+          { t: 'Carga Masiva con Excel (CSV)', d: 'En <b>Inventario -> Carga Masiva</b>, descarga la plantilla oficial. Llénala con tus productos y usa el botón <code>Simular (Dry-Run)</code> para validar errores antes de subir a producción.' },
+          { t: 'Control de Stock Mínimo', d: 'Cada producto tiene un umbral de stock mínimo. El sistema mostrará alertas amarillas o rojas para notificar reabastecimiento antes de que se agote.' }
+        ]
+      );
 
     case 'cxc':
-      return '<div class="grid" style="gap:10px">' +
-        '<div class="callout c-ok" style="margin:0"><span class="ci">' + I.users + '</span><div><b>Flujo de Trabajo: Cobranzas y Créditos Comerciales</b><p class="xs">Administración de deudores, autorizaciones y registro de abonos.</p></div></div>' +
-        '<div class="steps">' +
-          '<div class="step"><b>1. Crear Cliente con Línea de Crédito:</b><p class="xs">En <b>Clientes & CxC</b>, registra al cliente con su RIF/Cédula y teléfono WhatsApp. Asígnale su <b>Límite de Crédito en USD</b> y los días de plazo acordados (15, 30, 45 o 60 días).</p></div>' +
-          '<div class="step"><b>2. Monitoreo de Deudas y Semáforo:</b><p class="xs">Observa las tarjetas de estado: <span class="badge b-bad xs">PLAZO VENCIDO</span>, <span class="badge b-warn xs">PENDIENTE</span> o <span class="badge b-ok xs">SOLVENTE</span>. Usa el botón verde <code>[ 💬 Cobrar WhatsApp ]</code> para enviar un recordatorio formal con el balance a tasa BCV en 1 clic.</p></div>' +
-          '<div class="step"><b>3. Registrar Abono a Cuenta:</b><p class="xs">Haz clic en <code>[ 💵 Registrar Abono ]</code> en la ficha del cliente. Ingresa el monto en USD (o su equivalente en bolívares), el método de pago y la referencia. El sistema emitirá el recibo oficial <code>ABO-xxxx</code> y rebajará la deuda automáticamente.</p></div>' +
-        '</div></div>';
+      return renderVerticalHelpSteps(
+        'Flujo de Trabajo: Cobranzas y Créditos Comerciales',
+        'Administración de deudores, autorizaciones y registro de abonos.',
+        [
+          { t: 'Crear Cliente con Línea de Crédito', d: 'En <b>Clientes & CRM</b>, registra al cliente con su RIF/Cédula y teléfono WhatsApp. Asígnale su <b>Límite de Crédito en USD</b> y los días de plazo acordados (15, 30, 45 o 60 días).' },
+          { t: 'Monitoreo de Deudas y Semáforo', d: 'Observa el estado de cada cuenta: <span class="badge b-bad xs">PLAZO VENCIDO</span>, <span class="badge b-warn xs">PENDIENTE</span> o <span class="badge b-ok xs">SOLVENTE</span>. Usa <code>Cobrar WhatsApp</code> para enviar un recordatorio formal con el balance a tasa BCV.' },
+          { t: 'Registrar Abono a Cuenta', d: 'Haz clic en <code>Registrar Abono</code> en la ficha del cliente. Ingresa el monto en USD (o su equivalente en bolívares), el método de pago y la referencia. El sistema emitirá el recibo oficial <code>ABO-xxxx</code> y rebajará la deuda automáticamente.' }
+        ]
+      );
 
     case 'conta':
-      return '<div class="grid" style="gap:10px">' +
-        '<div class="callout c-info" style="margin:0"><span class="ci">' + I.receipt + '</span><div><b>Flujo de Trabajo: Contador y Auditor</b><p class="xs">Conciliación fiscal, auditoría de gavetas y exportación de libros de ventas.</p></div></div>' +
-        '<div class="steps">' +
-          '<div class="step"><b>1. Auditoría de Cierres Z:</b><p class="xs">Ve a <b>Facturación & Caja -> Historial de Cierres</b>. Revisa los arqueos de los cajeros. La columna <i>Discrepancia</i> resalta en rojo faltantes y en azul sobrantes.</p></div>' +
-          '<div class="step"><b>2. Conciliación Impositiva SENIAT:</b><p class="xs">Verifica el desglose de <b>IVA (16%)</b> y de <b>IGTF Divisas (3%)</b> generado por cada factura o turno cerrado.</p></div>' +
-          '<div class="step"><b>3. Exportar Libros a Excel / CSV:</b><p class="xs">Haz clic en <code>[ Exportar CSV ]</code> para descargar las hojas de cálculo listas para ingresar a tu software contable.</p></div>' +
-        '</div></div>';
+      return renderVerticalHelpSteps(
+        'Flujo de Trabajo: Contador y Auditor',
+        'Conciliación fiscal, auditoría de gavetas y exportación de libros de ventas.',
+        [
+          { t: 'Auditoría de Cierres Z', d: 'Ve a <b>Facturación & Caja -> Historial de Cierres</b>. Revisa los arqueos de los cajeros. La columna <i>Discrepancia</i> resalta en rojo los faltantes y en azul los sobrantes.' },
+          { t: 'Conciliación Impositiva SENIAT', d: 'Verifica el desglose de <b>IVA (16%)</b> y de <b>IGTF Divisas (3%)</b> generado por cada factura o turno cerrado.' },
+          { t: 'Exportar Libros a Excel / CSV', d: 'Haz clic en <code>Exportar CSV</code> para descargar las hojas de cálculo listas para ingresar a tu software contable.' }
+        ]
+      );
 
     case 'admin':
     default:
-      return '<div class="grid" style="gap:10px">' +
-        '<div class="callout c-warn" style="margin:0"><span class="ci">' + I.bolt + '</span><div><b>Flujo de Trabajo: Administrador General y Dueño</b><p class="xs">Configuración global, marca blanca, seguridad y respaldos.</p></div></div>' +
-        '<div class="steps">' +
-          '<div class="step"><b>1. Identidad de Marca Blanca:</b><p class="xs">En <b>Ajustes</b>, sube el logo de la empresa y selecciona los 2 colores base de tu marca. El sistema se viste dinámicamente.</p></div>' +
-          '<div class="step"><b>2. Gestión de Personal (RBAC):</b><p class="xs">Crea los empleados y asígnales únicamente los módulos que les corresponden (Cajero, Almacén, Contabilidad, Gerente).</p></div>' +
-          '<div class="step"><b>3. Copias de Seguridad Semanales:</b><p class="xs">En <b>Ajustes -> Centro de Respaldos</b>, presiona el botón verde <code>[ 💾 Descargar Respaldo (.db) ]</code>. Guarda el archivo en un pendrive o en Google Drive.</p></div>' +
-          '<div class="step"><b>4. Actualizaciones Seguras en VPS:</b><p class="xs">En caso de actualización en el servidor, ejecuta <code>bash update.sh</code>. El script respalda la base de datos antes de tocar código.</p></div>' +
-        '</div></div>';
+      return renderVerticalHelpSteps(
+        'Flujo de Trabajo: Administrador General y Dueño',
+        'Configuración global, marca blanca, seguridad y respaldos.',
+        [
+          { t: 'Identidad de Marca Blanca', d: 'En <b>Ajustes</b>, sube el logotipo de la empresa y selecciona los 2 colores base de tu marca. El sistema adapta la tienda, el panel y los presupuestos PDF automáticamente.' },
+          { t: 'Gestión de Personal (RBAC)', d: 'Crea los empleados y asígnales únicamente los módulos que les corresponden (Cajero, Almacén, Contabilidad, Gerente).' },
+          { t: 'Copias de Seguridad Semanales', d: 'En <b>Ajustes -> Centro de Respaldos</b>, presiona <code>Descargar Respaldo (.db)</code> y guarda una copia segura.' },
+          { t: 'Actualizaciones Seguras en VPS', d: 'En caso de actualización en el servidor, ejecuta <code>bash update.sh</code>. El script respalda la base de datos antes de aplicar cambios.' }
+        ]
+      );
   }
 }
 
@@ -16449,8 +16478,8 @@ async function askCopilotQuery(queryText){
     var reply = data.reply || '';
     var isFallback = !!data.isLocalFallback;
     var modelBadge = isFallback 
-      ? '<span class="badge b-mut xs" title="Respuesta generada desde el Manual Operativo local sin conexión requerida">📚 Manual Operativo Local</span>'
-      : '<span class="badge b-acc xs" title="Respuesta generada con IA Google Gemini">✨ Gemini AI Copilot</span>';
+      ? '<span class="badge b-mut xs" title="Respuesta generada desde el Manual Operativo local sin conexión requerida">Manual Operativo Local</span>'
+      : '<span class="badge b-acc xs" title="Respuesta generada con IA Google Gemini">Gemini AI Copilot</span>';
 
     // Formatear Markdown básico
     var formattedReply = reply
@@ -16500,8 +16529,8 @@ function openAdminAIModal(initialQuery){
   var modalContent = 
     '<div class="card-head" style="flex-wrap:wrap;gap:12px;background:var(--surface)">' +
       '<div>' +
-        '<h3 style="font-size:17px;display:flex;align-items:center;gap:8px">📖 Centro de Ayuda & Asistente Inteligente (Copiloto)</h3>' +
-        '<p class="card-sub">Guías paso a paso para cada cargo · Conectado con Inteligencia Artificial y Base de Conocimientos</p>' +
+        '<h3 style="font-size:17px;display:flex;align-items:center;gap:8px">' + I.help + ' Centro de Ayuda y Asistente Inteligente</h3>' +
+        '<p class="card-sub">Guías operativas paso a paso por cargo · Base de Conocimientos y Asistente IA</p>' +
       '</div>' +
       '<div class="row" style="gap:8px">' +
         '<span class="badge b-acc xs">Rol: ' + esc(uRoleLabel) + '</span>' +
@@ -16509,51 +16538,53 @@ function openAdminAIModal(initialQuery){
       '</div>' +
     '</div>' +
 
-    '<div style="padding:20px;max-height:min(75vh,680px);overflow-y:auto">' +
+    '<div style="padding:20px;max-height:min(76vh,700px);overflow-y:auto">' +
       // Buscador / Pregunta
-      '<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px">' +
-        '<label class="lbl" style="font-size:13px;font-weight:700;margin-bottom:8px">💬 ¿Qué tarea deseas realizar o qué duda tienes?</label>' +
-        '<div class="row" style="gap:8px;margin-bottom:10px">' +
+      '<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px">' +
+        '<label class="lbl" style="font-size:13px;font-weight:700;margin-bottom:8px">¿Qué tarea deseas realizar o qué duda tienes?</label>' +
+        '<div class="row" style="gap:8px;margin-bottom:12px">' +
           '<div class="search-wrap" style="flex:1">' +
             I.search +
-            '<input class="input" id="help-copilot-input" placeholder="Ej: ¿Cómo vendo a crédito?, ¿Cómo cobro por Pago Móvil?, ¿Cómo cierro la caja?" value="' + esc(initialQuery || '') + '" style="font-size:14px;padding-top:12px;padding-bottom:12px">' +
+            '<input class="input" id="help-copilot-input" placeholder="Ej: ¿Cómo vendo a crédito?, ¿Cómo cobro por Pago Móvil?, ¿Cómo cierro la caja?" value="' + esc(initialQuery || '') + '" style="font-size:14px;padding-top:11px;padding-bottom:11px">' +
           '</div>' +
           '<button class="btn btn-primary" type="button" id="btn-ask-help-copilot" style="padding:10px 18px">' +
-            '✨ Preguntar' +
+            'Preguntar' +
           '</button>' +
         '</div>' +
 
-        // Preguntas Frecuentes Rápidas (Chips)
-        '<div class="wrap-row" style="gap:6px">' +
-          '<span class="xs muted" style="font-weight:600">Preguntas comunes:</span>' +
-          '<button class="chip xs" type="button" onclick="askCopilotQuery(\'¿Cómo hago una venta fiada a un cliente en el punto de venta?\')">🛒 Venta Fiada / Crédito</button>' +
-          '<button class="chip xs" type="button" onclick="askCopilotQuery(\'¿Cómo cobro una venta por Pago Móvil?\')">📱 Cobro con Pago Móvil</button>' +
-          '<button class="chip xs" type="button" onclick="askCopilotQuery(\'¿Cómo realizo el cierre definitivo de caja Corte Z?\')">🔒 Cierre de Caja (Corte Z)</button>' +
-          '<button class="chip xs" type="button" onclick="askCopilotQuery(\'¿Cómo consulto el acumulado de ventas con Corte X?\')">📊 Auditoría Corte X</button>' +
-          '<button class="chip xs" type="button" onclick="askCopilotQuery(\'¿Cómo registro un abono de un cliente para rebajar su deuda?\')">💵 Registrar Abono (ABO)</button>' +
-          '<button class="chip xs" type="button" onclick="askCopilotQuery(\'¿Cómo busco y agrego productos con lector de código de barras?\')">🔍 Buscar con Escáner</button>' +
-          '<button class="chip xs" type="button" onclick="askCopilotQuery(\'¿Cómo descargo una copia de seguridad de la base de datos?\')">💾 Descargar Respaldo DB</button>' +
-          '<button class="chip xs" type="button" onclick="askCopilotQuery(\'¿Cómo actualizo la tasa oficial del dólar BCV?\')">📈 Actualizar Tasa BCV</button>' +
+        // Preguntas Frecuentes Rápidas (Lista desplegable)
+        '<div>' +
+          '<label class="lbl xs muted" for="help-common-q" style="margin-bottom:4px;display:block">Preguntas frecuentes</label>' +
+          '<select class="input sm" id="help-common-q" onchange="if(this.value){ askCopilotQuery(this.value); }">' +
+            '<option value="">-- Seleccionar una pregunta recurrente --</option>' +
+            '<option value="¿Cómo hago una venta fiada a un cliente en el punto de venta?">Venta Fiada / Crédito en POS</option>' +
+            '<option value="¿Cómo cobro una venta por Pago Móvil?">Cobro con Pago Móvil</option>' +
+            '<option value="¿Cómo realizo el cierre definitivo de caja Corte Z?">Cierre de Caja (Corte Z)</option>' +
+            '<option value="¿Cómo consulto el acumulado de ventas con Corte X?">Auditoría Corte X</option>' +
+            '<option value="¿Cómo registro un abono de un cliente para rebajar su deuda?">Registrar Abono a Cuenta (ABO)</option>' +
+            '<option value="¿Cómo busco y agrego productos con lector de código de barras?">Buscar productos con lector de código de barras</option>' +
+            '<option value="¿Cómo descargo una copia de seguridad de la base de datos?">Descargar Respaldo de Base de Datos</option>' +
+            '<option value="¿Cómo actualizo la tasa oficial del dólar BCV?">Actualizar Tasa Oficial BCV</option>' +
+          '</select>' +
         '</div>' +
       '</div>' +
 
       // Contenedor de Respuesta del Copiloto
-      '<div id="help-copilot-response" style="margin-bottom:20px;display:none"></div>' +
+      '<div id="help-copilot-response" style="margin-bottom:18px;display:none"></div>' +
 
-      // Guía Rápida por Cargo (Workflow Tabs)
+      // Guía Rápida por Cargo (Lista desplegable + pasos verticales con scroll)
       '<div class="card" style="border:1px solid var(--border)">' +
-        '<div class="card-head" style="padding:12px 16px">' +
-          '<b class="sm" style="display:flex;align-items:center;gap:6px">📌 Guías de Procedimiento Oficial por Cargo</b>' +
+        '<div class="card-head spread" style="padding:12px 16px;gap:12px;flex-wrap:wrap">' +
+          '<b class="sm">Guías de Procedimiento Oficial por Cargo</b>' +
+          '<select class="input sm" id="help-role-select" onchange="switchHelpRoleTab(this.value)" style="max-width:260px">' +
+            '<option value="caja" selected>Vendedora / Cajera (POS)</option>' +
+            '<option value="almacen">Almacén e Inventario</option>' +
+            '<option value="cxc">Cobranzas y Crédito</option>' +
+            '<option value="conta">Contador y Auditor</option>' +
+            '<option value="admin">Administrador General</option>' +
+          '</select>' +
         '</div>' +
         '<div class="card-pad" style="padding:14px 16px">' +
-          '<div class="tabs" id="help-role-tabs-wrap" style="margin-bottom:14px">' +
-            '<button class="tab-btn on" type="button" id="tab-help-caja" onclick="switchHelpRoleTab(\'caja\')">🛒 Vendedora / POS</button>' +
-            '<button class="tab-btn" type="button" id="tab-help-almacen" onclick="switchHelpRoleTab(\'almacen\')">📦 Almacén e Inventario</button>' +
-            '<button class="tab-btn" type="button" id="tab-help-cxc" onclick="switchHelpRoleTab(\'cxc\')">💳 Cobranzas & Crédito</button>' +
-            '<button class="tab-btn" type="button" id="tab-help-conta" onclick="switchHelpRoleTab(\'conta\')">📊 Contador y Auditor</button>' +
-            '<button class="tab-btn" type="button" id="tab-help-admin" onclick="switchHelpRoleTab(\'admin\')">⚙️ Administrador General</button>' +
-          '</div>' +
-
           '<div id="help-role-content">' +
             getRoleWorkflowHTML('caja') +
           '</div>' +
@@ -16563,7 +16594,7 @@ function openAdminAIModal(initialQuery){
 
     '<div class="dr-foot spread" style="padding:12px 20px;background:var(--surface-2)">' +
       '<a class="btn btn-sm btn-ghost" href="Centro de ayuda interactiva sistema integrado de ventas.html" target="_blank" rel="noopener">' +
-        I.book + ' Abrir Manual Interactivo Completo ↗' +
+        I.help + ' Abrir Manual Interactivo Completo' +
       '</a>' +
       '<button class="btn btn-sm btn-primary" type="button" data-action="close-overlay">Entendido, Cerrar</button>' +
     '</div>';
